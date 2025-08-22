@@ -147,34 +147,32 @@ CreateTrayMenu() {
 CreateFontSubmenus() {
     ; Group fonts by category from JSON
     categories := {}
-    
+
     ; Add all available fonts to their respective category menus
     for fontName, fontData in fontMappings {
         ; Skip disabled fonts
         if (fontData.enabled = false) {
             continue
         }
-        
+
         ; Get category from font data
         category := fontData.category ? fontData.category : "Other Styles"
-        
+
         ; Create category menu if it doesn't exist
         if (!categories[category]) {
             categories[category] := true
             Menu, %category%Menu, Add
         }
-        
+
         ; Add font to its category menu
         Menu, %category%Menu, Add, %fontName%, SelectFont
     }
-    
+
     ; Add category menus to main tray menu
     for category, _ in categories {
         Menu, Tray, Add, %category%, :%category%Menu
     }
 }
-
-
 
 UpdateTrayTip() {
     fontDisplay := currentFont = "_" ? "Default" : currentFont
