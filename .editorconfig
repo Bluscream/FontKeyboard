@@ -1,0 +1,58 @@
+# EditorConfig is awesome: https://EditorConfig.org
+
+# top-most EditorConfig file
+root = true
+
+# Unix-style newlines with a newline ending every file
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Default settings for all files
+[*]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# JSON files - keep arrays on same line when possible
+[*.json]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# JavaScript files
+[*.js]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# TypeScript files
+[*.ts]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# HTML files
+[*.html]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# CSS files
+[*.css]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# SCSS files
+[*.scss]
+indent_style = space
+indent_size = 2
+max_line_length = off
+
+# Markdown files
+[*.md]
+trim_trailing_whitespace = false
+max_line_length = off
