@@ -1,4 +1,5 @@
 #SingleInstance Force
+#InstallKeybdHook
 #NoEnv
 SetWorkingDir %A_ScriptDir%
 
@@ -9,6 +10,8 @@ SetWorkingDir %A_ScriptDir%
 global currentFont := "_"
 global fontMappings := {}
 global originalChars := {}
+global inputHook := ""
+global currentInputMethod := "CopyPaste"
 
 ; Initialize the script
 InitializeScript()
@@ -26,8 +29,8 @@ InitializeScript() {
     ; Create character mapping arrays
     CreateCharMappings()
 
-    ; Set up input hooks for all characters
-    SetupInputHooks()
+    ; Set up input hook
+    SetupInputHook()
 }
 
 LoadMappings() {
@@ -55,20 +58,15 @@ CreateCharMappings() {
     originalChars.special := ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"]
 }
 
-SetupInputHooks() {
-    ; Set up hotkeys for all characters
-    for i, char in originalChars.uppercase {
-        Hotkey, ~%char%, HandleCharInput
-    }
-    for i, char in originalChars.lowercase {
-        Hotkey, ~%char%, HandleCharInput
-    }
-    for i, char in originalChars.numeric {
-        Hotkey, ~%char%, HandleCharInput
-    }
-    for i, char in originalChars.special {
-        Hotkey, ~%char%, HandleCharInput
-    }
+SetupInputHook() {
+    ; Create input hook for all characters
+    inputHook := InputHook("V", "L1")
+
+    ; Set up the input hook callback
+    inputHook.OnChar := Func("HandleCharInput")
+
+    ; Start the input hook
+    inputHook.Start()
 }
 
 GetReplacementChar(inputChar) {
@@ -152,6 +150,12 @@ CreateTrayMenu() {
     ; Add separator after font options
     Menu, Tray, Add
 
+    ; Add input method submenu
+    CreateInputMethodSubmenu()
+
+    ; Add separator after input methods
+    Menu, Tray, Add
+
     ; Set tray icon - use keyboard icon from Windows system files
     Menu, Tray, Icon, Shell32.dll, 23  ; Keyboard icon
 
@@ -181,44 +185,88 @@ CreateFontSubmenus() {
     }
 }
 
-UpdateTrayTip() {
-    fontDisplay := currentFont = "_" ? "Default" : currentFont
-    Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nPress F9 to pause/resume
+CreateInputMethodSubmenu() {
+    ; Create input method submenu
+    Menu, InputMethodMenu, Add
+
+    ; Add input method options with checkboxes
+    Menu, InputMethodMenu, Add, CopyPaste, SelectInputMethod
+    Menu, InputMethodMenu, Add, Event, SelectInputMethod
+    Menu, InputMethodMenu, Add, Play, SelectInputMethod
+    Menu, InputMethodMenu, Add, Input, SelectInputMethod
+    Menu, InputMethodMenu, Add, InputThenPlay, SelectInputMethod
+
+    ; Set initial checked state
+    UpdateInputMethodMenu()
+
+    ; Add input method submenu to main tray menu
+    Menu, Tray, Add, Input Method, :InputMethodMenu
 }
 
-; Handle character input
-HandleCharInput:
+UpdateInputMethodMenu() {
+    ; Uncheck all input methods first
+    Menu, InputMethodMenu, Uncheck, CopyPaste
+    Menu, InputMethodMenu, Uncheck, Event
+    Menu, InputMethodMenu, Uncheck, Play
+    Menu, InputMethodMenu, Uncheck, Input
+    Menu, InputMethodMenu, Uncheck, InputThenPlay
+
+    ; Check the current input method
+    Menu, InputMethodMenu, Check, %currentInputMethod%
+}
+
+UpdateTrayTip() {
+    fontDisplay := currentFont = "_" ? "Default" : currentFont
+    Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nInput Method: %currentInputMethod%`nPress F9 to pause/resume
+}
+
+; Handle character input using InputHook
+HandleCharInput(this, char) {
     if (currentFont != "_") {
-        ; Get the pressed key
-        key := A_ThisHotkey
-        key := RegExReplace(key, "~", "")
-
         ; Find the replacement character
-        replacement := GetReplacementChar(key)
+        replacement := GetReplacementChar(char)
 
-        if (replacement && replacement != key) {
-            ; Send the replacement character using Unicode-aware method
+        if (replacement && replacement != char) {
+            ; Send the replacement character using the selected input method
             SendUnicodeChar(replacement)
+            return  ; Prevent the original character from being sent
         }
     }
-return
+    ; If no replacement or default font, let the original character through
+    return 1
+}
 
-; Function to send Unicode characters properly
+; Function to send Unicode characters using the selected input method
 SendUnicodeChar(char) {
-    ; Delete the original character
-    SendInput, {BackSpace}
-
-    ; Use Clipboard to send Unicode characters properly
-    savedClip := ClipboardAll
-    Clipboard := char
-    SendInput, ^v
-    Sleep, 10
-    Clipboard := savedClip
+    if (currentInputMethod = "CopyPaste") {
+        ; Use Clipboard method - most reliable for Unicode
+        savedClip := ClipboardAll
+        Clipboard := char
+        SendInput, ^v
+        Sleep, 10
+        Clipboard := savedClip
+    } else if (currentInputMethod = "Event") {
+        ; Use Event mode with Raw flag
+        SendMode, Event
+        SendInput, {Raw}%char%
+    } else if (currentInputMethod = "Play") {
+        ; Use Play mode with Raw flag
+        SendMode, Play
+        SendInput, {Raw}%char%
+    } else if (currentInputMethod = "Input") {
+        ; Use Input mode with Raw flag
+        SendMode, Input
+        SendInput, {Raw}%char%
+    } else if (currentInputMethod = "InputThenPlay") {
+        ; Use InputThenPlay mode with Raw flag
+        SendMode, InputThenPlay
+        SendInput, {Raw}%char%
+    }
 }
 
 ; Show about dialog
 ShowAbout:
-    MsgBox, 64, Font Keyboard, Font Keyboard Script`n`nConverts typed characters to different font styles.`n`nPress F9 to pause/resume.`nRight-click tray icon to select font.
+    MsgBox, 64, Font Keyboard, Font Keyboard Script`n`nConverts typed characters to different font styles.`n`nPress F9 to pause/resume.`nRight-click tray icon to select font and input method.
 return
 
 ; Select font from menu
@@ -229,6 +277,14 @@ SelectFont:
     } else {
         currentFont := fontName
     }
+    UpdateTrayTip()
+return
+
+; Select input method from menu
+SelectInputMethod:
+    inputMethod := A_ThisMenuItem
+    currentInputMethod := inputMethod
+    UpdateInputMethodMenu()
     UpdateTrayTip()
 return
 
