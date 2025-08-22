@@ -42,9 +42,6 @@ LoadMappings() {
         ; Parse JSON using the library
         fontMappings := JSON.Load(jsonContent)
 
-        ; Extract fonts section
-        fontMappings := fontMappings.fonts
-
     } catch e {
         MsgBox, Error loading mappings: %e%
     }
@@ -75,21 +72,27 @@ SetupInputHooks() {
 }
 
 GetReplacementChar(inputChar) {
-    ; Check if we have mappings for current font
-    if (!fontMappings[currentFont]) {
+    ; If current font is default, return original character
+    if (currentFont = "_") {
         return inputChar
     }
 
-    ; Check if font is enabled (skip if disabled)
-    if (fontMappings[currentFont].enabled = false) {
+    ; Find the font in the category structure
+    fontData := FindFontData(currentFont)
+    if (!fontData) {
+        return inputChar
+    }
+
+    ; Check if font is disabled
+    if (fontData.e = false) {
         return inputChar
     }
 
     ; Check uppercase
     for i, char in originalChars.uppercase {
         if (char = inputChar) {
-            if (fontMappings[currentFont].alphabet.uppercase[i]) {
-                return fontMappings[currentFont].alphabet.uppercase[i]
+            if (fontData.a.u && fontData.a.u[i]) {
+                return fontData.a.u[i]
             }
         }
     }
@@ -97,8 +100,8 @@ GetReplacementChar(inputChar) {
     ; Check lowercase
     for i, char in originalChars.lowercase {
         if (char = inputChar) {
-            if (fontMappings[currentFont].alphabet.lowercase[i]) {
-                return fontMappings[currentFont].alphabet.lowercase[i]
+            if (fontData.a.l && fontData.a.l[i]) {
+                return fontData.a.l[i]
             }
         }
     }
@@ -106,8 +109,8 @@ GetReplacementChar(inputChar) {
     ; Check numeric
     for i, char in originalChars.numeric {
         if (char = inputChar) {
-            if (fontMappings[currentFont].numeric[i]) {
-                return fontMappings[currentFont].numeric[i]
+            if (fontData.n && fontData.n[i]) {
+                return fontData.n[i]
             }
         }
     }
@@ -115,13 +118,25 @@ GetReplacementChar(inputChar) {
     ; Check special characters
     for i, char in originalChars.special {
         if (char = inputChar) {
-            if (fontMappings[currentFont].special[i]) {
-                return fontMappings[currentFont].special[i]
+            if (fontData.s && fontData.s[i]) {
+                return fontData.s[i]
             }
         }
     }
 
     return inputChar
+}
+
+FindFontData(fontName) {
+    ; Search through all categories to find the font
+    for category, categoryData in fontMappings {
+        for name, fontData in categoryData {
+            if (name = fontName) {
+                return fontData
+            }
+        }
+    }
+    return ""
 }
 
 CreateTrayMenu() {
@@ -145,31 +160,23 @@ CreateTrayMenu() {
 }
 
 CreateFontSubmenus() {
-    ; Group fonts by category from JSON
-    categories := {}
+    ; Create submenus for each category
+    for category, categoryData in fontMappings {
+        ; Create category menu
+        Menu, %category%Menu, Add
 
-    ; Add all available fonts to their respective category menus
-    for fontName, fontData in fontMappings {
-        ; Skip disabled fonts
-        if (fontData.enabled = false) {
-            continue
+        ; Add fonts from this category
+        for fontName, fontData in categoryData {
+            ; Skip disabled fonts
+            if (fontData.e = false) {
+                continue
+            }
+
+            ; Add font to its category menu
+            Menu, %category%Menu, Add, %fontName%, SelectFont
         }
 
-        ; Get category from font data
-        category := fontData.category ? fontData.category : "Other Styles"
-
-        ; Create category menu if it doesn't exist
-        if (!categories[category]) {
-            categories[category] := true
-            Menu, %category%Menu, Add
-        }
-
-        ; Add font to its category menu
-        Menu, %category%Menu, Add, %fontName%, SelectFont
-    }
-
-    ; Add category menus to main tray menu
-    for category, _ in categories {
+        ; Add category menu to main tray menu
         Menu, Tray, Add, %category%, :%category%Menu
     }
 }
@@ -190,11 +197,24 @@ HandleCharInput:
         replacement := GetReplacementChar(key)
 
         if (replacement && replacement != key) {
-            ; Send the replacement character
-            SendInput, {BackSpace}%replacement%
+            ; Send the replacement character using Unicode-aware method
+            SendUnicodeChar(replacement)
         }
     }
 return
+
+; Function to send Unicode characters properly
+SendUnicodeChar(char) {
+    ; Delete the original character
+    SendInput, {BackSpace}
+
+    ; Use Clipboard to send Unicode characters properly
+    savedClip := ClipboardAll
+    Clipboard := char
+    SendInput, ^v
+    Sleep, 10
+    Clipboard := savedClip
+}
 
 ; Show about dialog
 ShowAbout:

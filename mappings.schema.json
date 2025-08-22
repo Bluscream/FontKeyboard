@@ -21,47 +21,46 @@
       "properties": {
         "a": {
           "$ref": "#/definitions/alphabet",
-          "description": "Alphabet character mappings (required)"
+          "description": "Alphabet character mappings (can be empty for default fonts)"
         },
         "s": {
           "$ref": "#/definitions/symbols",
-          "description": "Symbol character mappings (required)"
+          "description": "Symbol character mappings (optional, defaults to standard ASCII if not present)"
         },
         "n": {
           "$ref": "#/definitions/numbers",
-          "description": "Number character mappings (required)"
+          "description": "Number character mappings (optional, defaults to standard ASCII if not present)"
         },
         "e": {
           "type": "boolean",
           "description": "Optional enabled flag (defaults to true if not present)"
         }
       },
-      "required": ["a", "s", "n"],
+      "required": [],
       "additionalProperties": false
     },
     "alphabet": {
       "type": "object",
-      "description": "Alphabet character mappings for uppercase and lowercase",
+      "description": "Alphabet character mappings for uppercase and lowercase (can be empty for default fonts)",
       "properties": {
         "u": {
           "$ref": "#/definitions/characterArray",
-          "description": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+          "description": "Uppercase alphabet (ABCDEFGHIJKLMNOPQRSTUVWXYZ) - optional, defaults to standard if not present"
         },
         "l": {
           "$ref": "#/definitions/characterArray",
-          "description": "abcdefghijklmnopqrstuvwxyz"
+          "description": "Lowercase alphabet (abcdefghijklmnopqrstuvwxyz) - optional, defaults to standard if not present"
         }
       },
-      "required": ["u", "l"],
       "additionalProperties": false
     },
     "symbols": {
       "$ref": "#/definitions/characterArray",
-      "description": "!?*<>.,=+-()"
+      "description": "Symbol characters (!?*<>.,=+-()) - optional, defaults to standard ASCII if not present"
     },
     "numbers": {
       "$ref": "#/definitions/characterArray",
-      "description": "0123456789"
+      "description": "Number characters (0123456789) - optional, defaults to standard ASCII if not present"
     },
     "characterArray": {
       "type": "array",
@@ -76,12 +75,31 @@
   "examples": [
     {
       "Default": {
-        "a": {
-          "u": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
-          "l": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
-        },
-        "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
-        "n": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        "_": {
+          "a": {}
+        }
+      }
+    },
+    {
+      "Cultural/Regional": {
+        "Lilia": {
+          "a": {
+            "u": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"],
+            "l": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"]
+          }
+        }
+      }
+    },
+    {
+      "Fancy/Decorated": {
+        "Circled": {
+          "a": {
+            "u": ["Ⓐ", "Ⓑ", "Ⓒ", "Ⓓ", "Ⓔ", "Ⓕ", "Ⓖ", "Ⓗ", "Ⓘ", "Ⓙ", "Ⓚ", "Ⓛ", "Ⓜ", "Ⓝ", "Ⓞ", "Ⓟ", "Ⓠ", "Ⓡ", "Ⓢ", "Ⓣ", "Ⓤ", "Ⓥ", "Ⓦ", "Ⓧ", "Ⓨ", "Ⓩ"],
+            "l": ["ⓐ", "ⓑ", "ⓒ", "ⓓ", "ⓔ", "ⓕ", "ⓖ", "ⓗ", "ⓘ", "ⓙ", "ⓚ", "ⓛ", "ⓜ", "ⓝ", "ⓞ", "ⓟ", "ⓠ", "ⓡ", "ⓢ", "ⓣ", "ⓤ", "ⓥ", "ⓦ", "ⓧ", "ⓨ", "ⓩ"]
+          },
+          "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
+          "n": ["⓪", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨"]
+        }
       }
     }
   ]
