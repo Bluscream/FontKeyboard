@@ -7,7 +7,6 @@ SetWorkingDir %A_ScriptDir%
 
 ; Global variables
 global currentFont := "_"
-global isPaused := false
 global fontMappings := {}
 global originalChars := {}
 
@@ -17,10 +16,9 @@ InitializeScript()
 ; Create tray menu
 CreateTrayMenu()
 
-; Set up hotkeys
-F9:: TogglePause()
+return
 
-; Initialize the script
+; Function definitions
 InitializeScript() {
     ; Load mappings from JSON file
     LoadMappings()
@@ -32,7 +30,6 @@ InitializeScript() {
     SetupInputHooks()
 }
 
-; Load mappings from JSON file
 LoadMappings() {
     try {
         ; Read the JSON file
@@ -53,7 +50,6 @@ LoadMappings() {
     }
 }
 
-; Create character mapping arrays
 CreateCharMappings() {
     ; Create original character arrays
     originalChars.uppercase := ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"]
@@ -62,7 +58,6 @@ CreateCharMappings() {
     originalChars.special := ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"]
 }
 
-; Set up input hooks for all characters
 SetupInputHooks() {
     ; Set up hotkeys for all characters
     for i, char in originalChars.uppercase {
@@ -79,24 +74,6 @@ SetupInputHooks() {
     }
 }
 
-; Handle character input
-HandleCharInput:
-    if (!isPaused && currentFont != "_") {
-        ; Get the pressed key
-        key := A_ThisHotkey
-        key := RegExReplace(key, "~", "")
-
-        ; Find the replacement character
-        replacement := GetReplacementChar(key)
-
-        if (replacement && replacement != key) {
-            ; Send the replacement character
-            SendInput, {BackSpace}%replacement%
-        }
-    }
-return
-
-; Get replacement character for the given input
 GetReplacementChar(inputChar) {
     ; Check if we have mappings for current font
     if (!fontMappings[currentFont]) {
@@ -147,50 +124,83 @@ GetReplacementChar(inputChar) {
     return inputChar
 }
 
-; Create tray menu
 CreateTrayMenu() {
-    ; Create main menu
-    Menu, Tray, NoStandard
-    Menu, Tray, Add, Font Keyboard, ShowAbout
+    ; Add separator before font options
     Menu, Tray, Add
-    Menu, Tray, Add, Select Font, ShowFontMenu
-    Menu, Tray, Add, Pause / Resume (F9), TogglePause
+
+    ; Add font selection options directly to main menu
+    Menu, Tray, Add, Default (Normal), SelectFont
+
+    ; Create submenus for different font categories
+    CreateFontSubmenus()
+
+    ; Add separator after font options
     Menu, Tray, Add
-    Menu, Tray, Add, Exit, ExitScript
 
-    ; Create font selection submenu
-    Menu, FontMenu, Add, Default (Normal), SelectFont
-
-    ; Add all available fonts to the menu
-    for fontName, fontData in fontMappings {
-        ; Skip disabled fonts
-        if (fontData.enabled = false) {
-            continue
-        }
-
-        ; Add font to menu
-        Menu, FontMenu, Add, %fontName%, SelectFont
-    }
-
-    ; Set tray icon
-    Menu, Tray, Icon, %A_ScriptDir%\keyboard.ico
-    if (!FileExist(A_ScriptDir . "\keyboard.ico")) {
-        ; Use default icon if custom icon doesn't exist
-        Menu, Tray, Icon, Shell32.dll, 23
-    }
+    ; Set tray icon - use keyboard icon from Windows system files
+    Menu, Tray, Icon, Shell32.dll, 23  ; Keyboard icon
 
     ; Set tray tip
     UpdateTrayTip()
 }
 
+CreateFontSubmenus() {
+    ; Group fonts by category from JSON
+    categories := {}
+    
+    ; Add all available fonts to their respective category menus
+    for fontName, fontData in fontMappings {
+        ; Skip disabled fonts
+        if (fontData.enabled = false) {
+            continue
+        }
+        
+        ; Get category from font data
+        category := fontData.category ? fontData.category : "Other Styles"
+        
+        ; Create category menu if it doesn't exist
+        if (!categories[category]) {
+            categories[category] := true
+            Menu, %category%Menu, Add
+        }
+        
+        ; Add font to its category menu
+        Menu, %category%Menu, Add, %fontName%, SelectFont
+    }
+    
+    ; Add category menus to main tray menu
+    for category, _ in categories {
+        Menu, Tray, Add, %category%, :%category%Menu
+    }
+}
+
+
+
+UpdateTrayTip() {
+    fontDisplay := currentFont = "_" ? "Default" : currentFont
+    Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nPress F9 to pause/resume
+}
+
+; Handle character input
+HandleCharInput:
+    if (currentFont != "_") {
+        ; Get the pressed key
+        key := A_ThisHotkey
+        key := RegExReplace(key, "~", "")
+
+        ; Find the replacement character
+        replacement := GetReplacementChar(key)
+
+        if (replacement && replacement != key) {
+            ; Send the replacement character
+            SendInput, {BackSpace}%replacement%
+        }
+    }
+return
+
 ; Show about dialog
 ShowAbout:
     MsgBox, 64, Font Keyboard, Font Keyboard Script`n`nConverts typed characters to different font styles.`n`nPress F9 to pause/resume.`nRight-click tray icon to select font.
-return
-
-; Show font selection menu
-ShowFontMenu:
-    Menu, FontMenu, Show
 return
 
 ; Select font from menu
@@ -204,20 +214,10 @@ SelectFont:
     UpdateTrayTip()
 return
 
-; Toggle pause/resume
-TogglePause:
-    isPaused := !isPaused
-    UpdateTrayTip()
-return
-
-; Update tray tip
-UpdateTrayTip() {
-    status := isPaused ? "PAUSED" : "ACTIVE"
-    fontDisplay := currentFont = "_" ? "Default" : currentFont
-    Menu, Tray, Tip, Font Keyboard - %status%`nCurrent Font: %fontDisplay%`nPress F9 to pause/resume
-}
-
 ; Exit script
 ExitScript:
 ExitApp
 return
+
+; Set up hotkeys (after all functions are defined)
+F9::Suspend, Toggle

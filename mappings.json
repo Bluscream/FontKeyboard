@@ -1,7 +1,8 @@
-{
+﻿{
   "fonts": {
     "_": {
       "description": "Default font",
+      "category": "Default",
       "alphabet": {
         "uppercase": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
         "lowercase": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
@@ -11,6 +12,7 @@
     },
     "1337": {
       "description": "1337 leetspeak characters",
+      "category": "Leet/Funny",
       "alphabet": {
         "uppercase": ["4", "8", "C", "D", "3", "F", "9", "H", "!", "J", "K", "1", "M", "N", "0", "P", "Q", "R", "5", "7", "U", "V", "W", "X", "Y", "2"],
         "lowercase": ["4", "8", "C", "D", "3", "F", "9", "H", "!", "J", "K", "1", "M", "N", "0", "P", "Q", "R", "5", "7", "U", "V", "W", "X", "Y", "2"]
@@ -18,17 +20,9 @@
       "special": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
       "numeric": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
     },
-    "Default": {
-      "description": "Standard ASCII characters",
-      "alphabet": {
-        "uppercase": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
-        "lowercase": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
-      },
-      "special": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
-      "numeric": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-    },
     "Smooth v1": {
       "description": "Smooth rounded characters with mathematical symbols",
+      "category": "Smooth",
       "alphabet": {
         "uppercase": ["A", "Ɓ", "Ƈ", "Ɗ", "Ɛ", "Ƒ", "Ɠ", "H", "I", "J", "Ƙ", "L", "M", "Ɲ", "O", "Ƥ", "Q", "R", "S", "Ƭ", "U", "Ʋ", "Ɯ", "X", "Ƴ", "Ƶ"],
         "lowercase": ["α", "в", "c", "∂", "є", "ƒ", "g", "н", "ι", "נ", "к", "ℓ", "м", "η", "σ", "ρ", "q", "я", "ѕ", "т", "υ", "ν", "ω", "χ", "у", "z"]
@@ -38,6 +32,7 @@
     },
     "Smooth v2": {
       "description": "Smooth rounded characters with mathematical symbols (variant 2)",
+      "category": "Smooth",
       "alphabet": {
         "uppercase": ["A", "Ɓ", "Ƈ", "Ɗ", "Ɛ", "Ƒ", "Ɠ", "H", "I", "J", "Ƙ", "L", "M", "Ɲ", "O", "Ƥ", "Q", "R", "S", "Ƭ", "U", "Ʋ", "Ɯ", "X", "Ƴ", "Ƶ"],
         "lowercase": ["α", "в", "c", "ɗ", "є", "f", "g", "н", "ι", "נ", "к", "Ɩ", "м", "η", "σ", "ρ", "q", "я", "ѕ", "т", "υ", "ν", "ω", "x", "у", "z"]
@@ -47,6 +42,7 @@
     },
     "Math Sans Bold Italic": {
       "description": "Mathematical sans-serif bold italic characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝘼", "𝘽", "𝘾", "𝘿", "𝙀", "𝙁", "𝙂", "𝙃", "𝙄", "𝙅", "𝙆", "𝙇", "𝙈", "𝙉", "𝙊", "𝙋", "𝙌", "𝙍", "𝙎", "𝙏", "𝙐", "𝙑", "𝙒", "𝙓", "𝙔", "𝙕"],
@@ -57,6 +53,7 @@
     },
     "Monospace": {
       "description": "Monospace mathematical characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝙰", "𝙱", "𝙲", "𝙳", "𝙴", "𝙵", "𝙶", "𝙷", "𝙸", "𝙹", "𝙺", "𝙻", "𝙼", "𝙽", "𝙾", "𝙿", "𝚀", "𝚁", "𝚂", "𝚃", "𝚄", "𝚅", "𝚆", "𝚇", "𝚈", "𝚉"],
@@ -67,6 +64,7 @@
     },
     "Tai Le v1": {
       "description": "Tai Le script style characters",
+      "category": "Script/Stylish",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝑨", "𝑩", "𝑪", "𝑫", "𝑬", "𝑭", "𝑮", "𝑯", "𝑰", "𝑱", "𝑲", "𝑳", "𝑴", "𝑵", "𝑶", "𝑷", "𝑸", "𝑹", "𝑺", "𝑻", "𝑼", "𝑽", "𝑾", "𝑿", "𝒀", "𝒁"],
@@ -77,6 +75,7 @@
     },
     "Tai Le v2": {
       "description": "Tai Le script style characters (variant 2)",
+      "category": "Script/Stylish",
       "alphabet": {
         "uppercase": ["ᥲ", "ᑲ", "ᥴ", "ᑯ", "ᥱ", "ƒ", "ɠ", "ᖾ", "ɩ", "ʝ", "ƙ", "Ꙇ", "ຕ", "ᥒ", "o", "ρ", "ϙ", "ɾ", "⳽", "t", "ᥙ", "ʋ", "ω", "🇽", "ყ", "ⱬ"],
         "lowercase": ["ᥲ", "ᑲ", "ᥴ", "ᑯ", "ᥱ", "ƒ", "ɠ", "ᖾ", "ɩ", "ʝ", "ƙ", "Ꙇ", "ຕ", "ᥒ", "o", "ρ", "ϙ", "ɾ", "⳽", "t", "ᥙ", "ʋ", "ω", "🇽", "ყ", "ⱬ"]
@@ -86,6 +85,7 @@
     },
     "Math Serif Bold Italic": {
       "description": "Mathematical serif bold italic characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝑨", "𝑩", "𝑪", "𝑫", "𝑬", "𝑭", "𝑮", "𝑯", "𝑰", "𝑱", "𝑲", "𝑳", "𝑴", "𝑵", "𝑶", "𝑷", "𝑸", "𝑹", "𝑺", "𝑻", "𝑼", "𝑽", "𝑾", "𝑿", "𝒀", "𝒁"],
@@ -96,6 +96,7 @@
     },
     "Math Serif Italic": {
       "description": "Mathematical serif italic characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝐴", "𝐵", "𝐶", "𝐷", "𝐸", "𝐹", "𝐺", "𝐻", "𝐼", "𝐽", "𝐾", "𝐿", "𝑀", "𝑁", "𝑂", "𝑃", "𝑄", "𝑅", "𝑆", "𝑇", "𝑈", "𝑉", "𝑊", "𝑋", "𝑌", "𝑍"],
@@ -106,6 +107,7 @@
     },
     "Math Serif Bold": {
       "description": "Mathematical serif bold characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝐀", "𝐁", "𝐂", "𝐃", "𝐄", "𝐅", "𝐆", "𝐇", "𝐈", "𝐉", "𝐊", "𝐋", "𝐌", "𝐍", "𝐎", "𝐏", "𝐐", "𝐑", "𝐒", "𝐓", "𝐔", "𝐕", "𝐖", "𝐗", "𝐘", "𝐙"],
@@ -116,6 +118,7 @@
     },
     "Double Struck": {
       "description": "Double-struck mathematical characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝔸", "𝔹", "ℂ", "𝔻", "𝔼", "𝔽", "𝔾", "ℍ", "𝕀", "𝕁", "𝕂", "𝕃", "𝕄", "ℕ", "𝕆", "ℙ", "ℚ", "ℝ", "𝕊", "𝕋", "𝕌", "𝕍", "𝕎", "𝕏", "𝕐", "ℤ "],
@@ -126,6 +129,7 @@
     },
     "Math Sans Bold": {
       "description": "Mathematical sans-serif bold characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝗔", "𝗕", "𝗖", "𝗗", "𝗘", "𝗙", "𝗚", "𝗛", "𝗜", "𝗝", "𝗞", "𝗟", "𝗠", "𝗡", "𝗢", "𝗣", "𝗤", "𝗥", "𝗦", "𝗧", "𝗨", "𝗩", "𝗪", "𝗫", "𝗬", "𝗭"],
@@ -136,6 +140,7 @@
     },
     "Math Fraktur Bold": {
       "description": "Mathematical fraktur bold characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝕬", "𝕭", "𝕮", "𝕯", "𝕰", "𝕱", "𝕲", "𝕳", "𝕴", "𝕵", "𝕶", "𝕷", "𝕸", "𝕹", "𝕺", "𝕻", "𝕼", "𝕽", "𝕾", "𝕿", "𝖀", "𝖁", "𝖂", "𝖃", "𝖄", "𝖅"],
@@ -146,6 +151,7 @@
     },
     "Math Sans Italic": {
       "description": "Mathematical sans-serif italic characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝘈", "𝘉", "𝘊", "𝘋", "𝘌", "𝘍", "𝘎", "𝘏", "𝘐", "𝘑", "𝘒", "𝘓", "𝘔", "𝘕", "𝘖", "𝘗", "𝘘", "𝘙", "𝘚", "𝘛", "𝘜", "𝘝", "𝘞", "𝘟", "𝘠", "𝘡"],
@@ -156,6 +162,7 @@
     },
     "Math Script (Royal) Bold": {
       "description": "Mathematical script bold characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝓐", "𝓑", "𝓒", "𝓓", "𝓔", "𝓕", "𝓖", "𝓗", "𝓘", "𝓙", "𝓚", "𝓛", "𝓜", "𝓝", "𝓞", "𝓟", "𝓠", "𝓡", "𝓢", "𝓣", "𝓤", "𝓥", "𝓦", "𝓧", "𝓨", "𝓩"],
@@ -166,6 +173,7 @@
     },
     "Math Script (Royal)": {
       "description": "Mathematical script characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝒜", "ℬ", "𝒞", "𝒟", "ℰ", "ℱ", "𝒢", "ℋ", "ℐ", "𝒥", "𝒦", "ℒ", "ℳ", "𝒩", "𝒪", "𝒫", "𝒬", "ℛ", "𝒮", "𝒯", "𝒰", "𝒱", "𝒲", "𝒳", "𝒴", "𝒵"],
@@ -176,6 +184,7 @@
     },
     "Math Sans": {
       "description": "Mathematical sans-serif characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝖠", "𝖡", "𝖢", "𝖣", "𝖤", "𝖥", "𝖦", "𝖧", "𝖨", "𝖩", "𝖪", "𝖫", "𝖬", "𝖭", "𝖮", "𝖯", "𝖰", "𝖱", "𝖲", "𝖳", "𝖴", "𝖵", "𝖶", "𝖷", "𝖸", "𝖹"],
@@ -186,6 +195,7 @@
     },
     "Math Fraktur": {
       "description": "Mathematical fraktur characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝔄", "𝔅", "ℭ", "𝔇", "𝔈", "𝔉", "𝔊", "ℌ", "ℑ", "𝔍", "𝔎", "𝔏", "𝔐", "𝔑", "𝔒", "𝔓", "𝔔", "ℜ", "𝔖", "𝔗", "𝔘", "𝔙", "𝔚", "𝔛", "𝔜", "ℨ"],
@@ -196,6 +206,7 @@
     },
     "Dwarf (Supersmall)": {
       "description": "Superscript and subscript characters",
+      "category": "Small/Compact",
       "alphabet": {
         "uppercase": ["ᴬ", "ᴮ", "ᶜ", "ᴰ", "ᴱ", "ᶠ", "ᴳ", "ᴴ", "ᴵ", "ᴶ", "ᴷ", "ᴸ", "ᴹ", "ᴺ", "ᴼ", "ᴾ", "ᵠ", "ᴿ", "ˢ", "ᵀ", "ᵁ", "ᵛ", "ᵂ", "ᵡ", "ᵞ", "ᶻ"],
         "lowercase": ["ᵃ", "ᵇ", "ᶜ", "ᵈ", "ᵉ", "ᶠ", "ᵍ", "ʰ", "ᶤ", "ʲ", "ᵏ", "ˡ", "ᵐ", "ᶰ", "ᵒ", "ᵖ", "ᵠ", "ʳ", "ˢ", "ᵗ", "ᵘ", "ᵛ", "ʷ", "ˣ", "ʸ", "ᶻ"]
@@ -205,6 +216,7 @@
     },
     "Lower Upper Light": {
       "description": "Small caps and subscript characters",
+      "category": "Small/Compact",
       "alphabet": {
         "uppercase": ["ᴀ", "ʙ", "ᴄ", "ᴅ", "ᴇ", "ғ", "ɢ", "ʜ", "ɪ", "ᴊ", "ᴋ", "ʟ", "ᴍ", "ɴ", "ᴏ", "ᴘ", "ϙ", "ʀ", "s", "ᴛ", "ᴜ", "ᴠ", "ᴡ", "x", "ʏ", "ᴢ"],
         "lowercase": ["ᴀ", "ʙ", "ᴄ", "ᴅ", "ᴇ", "ғ", "ɢ", "ʜ", "ɪ", "ᴊ", "ᴋ", "ʟ", "ᴍ", "ɴ", "ᴏ", "ᴘ", "ϙ", "ʀ", "s", "ᴛ", "ᴜ", "ᴠ", "ᴡ", "x", "ʏ", "ᴢ"]
@@ -214,6 +226,7 @@
     },
     "Lilia": {
       "description": "Greek-inspired characters",
+      "category": "Cultural/Regional",
       "alphabet": {
         "uppercase": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"],
         "lowercase": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"]
@@ -223,6 +236,7 @@
     },
     "Cherokee": {
       "description": "Cherokee script-inspired characters",
+      "category": "Cultural/Regional",
       "alphabet": {
         "uppercase": ["Ꭺ", "Ᏼ", "Ꮯ", "Ꭰ", "Ꭼ", "Ꮁ̵", "Ꮐ", "Ꮋ", "Ꮖ", "Ꭻ", "Ꮶ", "Ꮮ", "Ꮇ", "N", "Ꮻ", "Ꮲ", "Ꮔ", "Ꭱ", "Ꮪ", "Ꭲ", "Ꮜ", "Ꮩ", "Ꮃ", "ㄨ", "Ꮍ", "Ꮓ"],
         "lowercase": ["ꭺ", "ᏼ", "ꮯ", "ꭰ", "ꭼ", "ꮁ̵", "ꮐ", "ꮋ", "ꮖ", "ꭻ", "ꮶ", "ꮮ", "ꮇ", "🇳", "ꮻ", "ꮲ", "ꮔ", "ꭱ", "ꮪ", "ꭲ", "ꮜ", "ꮩ", "ꮃ", "🇽​", "ꭹ", "ꮓ"]
@@ -232,6 +246,7 @@
     },
     "Math Script Customized (Royal)": {
       "description": "Customized mathematical script characters",
+      "category": "Mathematical",
       "enabled": false,
       "alphabet": {
         "uppercase": ["𝒜", "𝐵", "𝒞", "𝒟", "𝐸", "𝐹", "𝒢", "𝐻", "𝐼", "𝒥", "𝒦", "𝐿", "𝑀", "𝒩", "𝒪", "𝒫", "𝒬", "𝑅", "𝒮", "𝒯", "𝒰", "𝒱", "𝒲", "𝒳", "𝒴", "𝒵"],
@@ -242,6 +257,7 @@
     },
     "Bigbold (Fullwidth)": {
       "description": "Fullwidth characters",
+      "category": "Fancy/Decorated",
       "alphabet": {
         "uppercase": ["Ａ", "Ｂ", "Ｃ", "Ｄ", "Ｅ", "Ｆ", "Ｇ", "Ｈ", "Ｉ", "Ｊ", "Ｋ", "Ｌ", "Ｍ", "Ｎ", "Ｏ", "Ｐ", "Ｑ", "Ｒ", "Ｓ", "Ｔ", "Ｕ", "Ｖ", "Ｗ", "Ｘ", "Ｙ", "Ｚ"],
         "lowercase": ["ａ", "ｂ", "ｃ", "ｄ", "ｅ", "ｆ", "ｇ", "ｈ", "ｉ", "ｊ", "ｋ", "ｌ", "ｍ", "ｎ", "ｏ", "ｐ", "ｑ", "ｒ", "ｓ", "ｔ", "ｕ", "ｖ", "ｗ", "ｘ", "ｙ", "ｚ"]
@@ -251,6 +267,7 @@
     },
     "Classic": {
       "description": "Classic leetspeak characters",
+      "category": "Leet/Funny",
       "alphabet": {
         "uppercase": ["α", "в", "c", "d", "e", "ғ", "ɢ", "н", "ι", "j", "ĸ", "l", "м", "ɴ", "o", "p", "q", "r", "ѕ", "т", "υ", "v", "w", "х", "y", "z"],
         "lowercase": ["α", "в", "c", "d", "e", "ғ", "ɢ", "н", "ι", "j", "ĸ", "l", "м", "ɴ", "o", "p", "q", "r", "ѕ", "т", "υ", "v", "w", "х", "y", "z"]
@@ -260,6 +277,7 @@
     },
     "Circled": {
       "description": "Circled characters",
+      "category": "Fancy/Decorated",
       "alphabet": {
         "uppercase": ["Ⓐ", "Ⓑ", "Ⓒ", "Ⓓ", "Ⓔ", "Ⓕ", "Ⓖ", "Ⓗ", "Ⓘ", "Ⓙ", "Ⓚ", "Ⓛ", "Ⓜ", "Ⓝ", "Ⓞ", "Ⓟ", "Ⓠ", "Ⓡ", "Ⓢ", "Ⓣ", "Ⓤ", "Ⓥ", "Ⓦ", "Ⓧ", "Ⓨ", "Ⓩ"],
         "lowercase": ["ⓐ", "ⓑ", "ⓒ", "ⓓ", "ⓔ", "ⓕ", "ⓖ", "ⓗ", "ⓘ", "ⓙ", "ⓚ", "ⓛ", "ⓜ", "ⓝ", "ⓞ", "ⓟ", "ⓠ", "ⓡ", "ⓢ", "ⓣ", "ⓤ", "ⓥ", "ⓦ", "ⓧ", "ⓨ", "ⓩ"]
@@ -269,6 +287,7 @@
     },
     "Boxed Black": {
       "description": "Black boxed characters",
+      "category": "Fancy/Decorated",
       "enabled": false,
       "alphabet": {
         "uppercase": ["🅰", "🅱", "🅲", "🅳", "🅴", "🅵", "🅶", "🅷", "🅸", "🅹", "🅺", "🅻", "🅼", "🅽", "🅾", "🅿", "🆀", "🆁", "🆂", "🆃", "🆄", "🆅", "🆆", "🆇", "🆈", "🆉"],
@@ -279,6 +298,7 @@
     },
     "Circled Black": {
       "description": "Black circled characters",
+      "category": "Fancy/Decorated",
       "enabled": false,
       "alphabet": {
         "uppercase": ["🅐", "🅑", "🅒", "🅓", "🅔", "🅕", "🅖", "🅗", "🅘", "🅙", "🅚", "🅛", "🅜", "🅝", "🅞", "🅟", "🅠", "🅡", "🅢", "🅣", "🅤", "🅥", "🅦", "🅧", "🅨", "🅩"],
