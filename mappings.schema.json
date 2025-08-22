@@ -1,0 +1,103 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Font Keyboard Mappings Schema",
+  "description": "Schema for font keyboard character mappings organized by categories",
+  "type": "object",
+  "additionalProperties": {
+    "$ref": "#/definitions/category"
+  },
+  "definitions": {
+    "category": {
+      "type": "object",
+      "description": "A category containing multiple font mappings",
+      "additionalProperties": {
+        "$ref": "#/definitions/font"
+      },
+      "minProperties": 1
+    },
+    "font": {
+      "type": "object",
+      "description": "A font mapping with character sets",
+      "properties": {
+        "a": {
+          "$ref": "#/definitions/alphabet",
+          "description": "Alphabet character mappings (required)"
+        },
+        "s": {
+          "$ref": "#/definitions/symbols",
+          "description": "Symbol character mappings (required)"
+        },
+        "n": {
+          "$ref": "#/definitions/numbers",
+          "description": "Number character mappings (required)"
+        },
+        "e": {
+          "type": "boolean",
+          "description": "Optional enabled flag (defaults to true if not present)"
+        }
+      },
+      "required": ["a", "s", "n"],
+      "additionalProperties": false
+    },
+    "alphabet": {
+      "type": "object",
+      "description": "Alphabet character mappings for uppercase and lowercase",
+      "properties": {
+        "u": {
+          "$ref": "#/definitions/characterArray",
+          "description": "Uppercase alphabet characters (A-Z)"
+        },
+        "l": {
+          "$ref": "#/definitions/characterArray",
+          "description": "Lowercase alphabet characters (a-z)"
+        }
+      },
+      "required": ["u", "l"],
+      "additionalProperties": false
+    },
+    "symbols": {
+      "$ref": "#/definitions/characterArray",
+      "description": "Symbol characters array (typically 12 symbols)"
+    },
+    "numbers": {
+      "$ref": "#/definitions/characterArray",
+      "description": "Number characters array (0-9)"
+    },
+    "characterArray": {
+      "type": "array",
+      "description": "Array of Unicode characters",
+      "items": {
+        "type": "string",
+        "description": "A single Unicode character"
+      },
+      "minItems": 1
+    }
+  },
+  "examples": [
+    {
+      "Cultural/Regional": {
+        "Lilia": {
+          "a": {
+            "u": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"],
+            "l": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"]
+          },
+          "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
+          "n": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+        }
+      }
+    },
+    {
+      "Mathematical": {
+        "Math Sans Bold": {
+          "e": false,
+          "a": {
+            "u": ["𝗔", "𝗕", "𝗖", "𝗗", "𝗘", "𝗙", "𝗚", "𝗛", "𝗜", "𝗝", "𝗞", "𝗟", "𝗠", "𝗡", "𝗢", "𝗣", "𝗤", "𝗥", "𝗦", "𝗧", "𝗨", "𝗩", "𝗪", "𝗫", "𝗬", "𝗭"],
+            "l": ["𝗮", "𝗯", "𝗰", "𝗱", "𝗲", "𝗳", "𝗴", "𝗵", "𝗶", "𝗷", "𝗸", "𝗹", "𝗺", "𝗻", "𝗼", "𝗽", "𝗾", "𝗿", "𝘀", "𝘁", "𝘂", "𝘃", "𝘄", "𝘅", "𝘆", "𝘇"]
+          },
+          "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
+          "n": ["𝟬", "𝟭", "𝟮", "𝟯", "𝟰", "𝟱", "𝟲", "𝟳", "𝟴", "𝟵"]
+        }
+      }
+    }
+  ]
+}
