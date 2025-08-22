@@ -45,11 +45,11 @@
       "properties": {
         "u": {
           "$ref": "#/definitions/characterArray",
-          "description": "Uppercase alphabet characters (A-Z)"
+          "description": "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
         },
         "l": {
           "$ref": "#/definitions/characterArray",
-          "description": "Lowercase alphabet characters (a-z)"
+          "description": "abcdefghijklmnopqrstuvwxyz"
         }
       },
       "required": ["u", "l"],
@@ -57,11 +57,11 @@
     },
     "symbols": {
       "$ref": "#/definitions/characterArray",
-      "description": "Symbol characters array (typically 12 symbols)"
+      "description": "!?*<>.,=+-()"
     },
     "numbers": {
       "$ref": "#/definitions/characterArray",
-      "description": "Number characters array (0-9)"
+      "description": "0123456789"
     },
     "characterArray": {
       "type": "array",
@@ -75,28 +75,13 @@
   },
   "examples": [
     {
-      "Cultural/Regional": {
-        "Lilia": {
-          "a": {
-            "u": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"],
-            "l": ["α", "b", "c", "d", "e", "f", "g", "h", "ı", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "ɯ", "x", "ч", "z"]
-          },
-          "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
-          "n": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
-        }
-      }
-    },
-    {
-      "Mathematical": {
-        "Math Sans Bold": {
-          "e": false,
-          "a": {
-            "u": ["𝗔", "𝗕", "𝗖", "𝗗", "𝗘", "𝗙", "𝗚", "𝗛", "𝗜", "𝗝", "𝗞", "𝗟", "𝗠", "𝗡", "𝗢", "𝗣", "𝗤", "𝗥", "𝗦", "𝗧", "𝗨", "𝗩", "𝗪", "𝗫", "𝗬", "𝗭"],
-            "l": ["𝗮", "𝗯", "𝗰", "𝗱", "𝗲", "𝗳", "𝗴", "𝗵", "𝗶", "𝗷", "𝗸", "𝗹", "𝗺", "𝗻", "𝗼", "𝗽", "𝗾", "𝗿", "𝘀", "𝘁", "𝘂", "𝘃", "𝘄", "𝘅", "𝘆", "𝘇"]
-          },
-          "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
-          "n": ["𝟬", "𝟭", "𝟮", "𝟯", "𝟰", "𝟱", "𝟲", "𝟳", "𝟴", "𝟵"]
-        }
+      "Default": {
+        "a": {
+          "u": ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S", "T", "U", "V", "W", "X", "Y", "Z"],
+          "l": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
+        },
+        "s": ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"],
+        "n": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
       }
     }
   ]
