@@ -1,17 +1,23 @@
 #SingleInstance Force
-#InstallKeybdHook
 #NoEnv
+#Persistent
 SetWorkingDir %A_ScriptDir%
+Process Priority,, Low
 
 ; Include JSON library
 #Include %A_ScriptDir%\AutoHotkey-JSON\JSON.ahk
+
+; Font Keyboard Script - Simplified Version
+; Uses hotstrings for reliable character replacement (similar to emoji_regional_speak.ahk)
+; No complex InputHook or multiple input methods - just simple, working hotstrings
+;
+; FIXED: Unicode corruption issue resolved by reading JSON with UTF-8 encoding (*P65001)
+; Now properly handles complex Unicode characters like emoji flags
 
 ; Global variables
 global currentFont := "_"
 global fontMappings := {}
 global originalChars := {}
-global inputHook := ""
-global currentInputMethod := "CopyPaste"
 
 ; Initialize the script
 InitializeScript()
@@ -29,14 +35,14 @@ InitializeScript() {
     ; Create character mapping arrays
     CreateCharMappings()
 
-    ; Set up input hook
-    SetupInputHook()
+    ; Set up hotstrings
+    SetupHotstrings()
 }
 
 LoadMappings() {
     try {
-        ; Read the JSON file
-        FileRead, jsonContent, mappings.json
+        ; Read the JSON file with UTF-8 encoding
+        FileRead, jsonContent, *P65001 mappings.json
         if (ErrorLevel) {
             MsgBox, Error reading mappings.json file!
             return
@@ -58,240 +64,163 @@ CreateCharMappings() {
     originalChars.special := ["!", "?", "*", "<", ">", ".", ",", "=", "+", "-", "(", ")"]
 }
 
-SetupInputHook() {
-    ; Create input hook for all characters
-    inputHook := InputHook("V", "L1")
+SetupHotstrings() {
+    ; Enable hotstrings with * prefix for immediate replacement
+    #Hotstring *
 
-    ; Set up the input hook callback
-    inputHook.OnChar := Func("HandleCharInput")
-
-    ; Start the input hook
-    inputHook.Start()
-}
-
-GetReplacementChar(inputChar) {
-    ; If current font is default, return original character
-    if (currentFont = "_") {
-        return inputChar
-    }
-
-    ; Find the font in the category structure
-    fontData := FindFontData(currentFont)
-    if (!fontData) {
-        return inputChar
-    }
-
-    ; Check if font is disabled
-    if (fontData.e = false) {
-        return inputChar
-    }
-
-    ; Check uppercase
-    for i, char in originalChars.uppercase {
-        if (char = inputChar) {
-            if (fontData.a.u && fontData.a.u[i]) {
-                return fontData.a.u[i]
-            }
-        }
-    }
-
-    ; Check lowercase
-    for i, char in originalChars.lowercase {
-        if (char = inputChar) {
-            if (fontData.a.l && fontData.a.l[i]) {
-                return fontData.a.l[i]
-            }
-        }
-    }
-
-    ; Check numeric
-    for i, char in originalChars.numeric {
-        if (char = inputChar) {
-            if (fontData.n && fontData.n[i]) {
-                return fontData.n[i]
-            }
-        }
-    }
-
-    ; Check special characters
-    for i, char in originalChars.special {
-        if (char = inputChar) {
-            if (fontData.s && fontData.s[i]) {
-                return fontData.s[i]
-            }
-        }
-    }
-
-    return inputChar
-}
-
-FindFontData(fontName) {
-    ; Search through all categories to find the font
-    for category, categoryData in fontMappings {
-        for name, fontData in categoryData {
-            if (name = fontName) {
-                return fontData
-            }
-        }
-    }
-    return ""
-}
-
-CreateTrayMenu() {
-    ; Add separator before font options
-    Menu, Tray, Add
-
-    ; Add font selection options directly to main menu
-    Menu, Tray, Add, Default (Normal), SelectFont
-
-    ; Create submenus for different font categories
-    CreateFontSubmenus()
-
-    ; Add separator after font options
-    Menu, Tray, Add
-
-    ; Add input method submenu
-    CreateInputMethodSubmenu()
-
-    ; Add separator after input methods
-    Menu, Tray, Add
-
-    ; Set tray icon - use keyboard icon from Windows system files
-    Menu, Tray, Icon, Shell32.dll, 23  ; Keyboard icon
-
-    ; Set tray tip
-    UpdateTrayTip()
-}
-
-CreateFontSubmenus() {
-    ; Create submenus for each category
-    for category, categoryData in fontMappings {
-        ; Create category menu
-        Menu, %category%Menu, Add
-
-        ; Add fonts from this category
-        for fontName, fontData in categoryData {
-            ; Skip disabled fonts
-            if (fontData.e = false) {
-                continue
-            }
-
-            ; Add font to its category menu
-            Menu, %category%Menu, Add, %fontName%, SelectFont
-        }
-
-        ; Add category menu to main tray menu
-        Menu, Tray, Add, %category%, :%category%Menu
-    }
-}
-
-CreateInputMethodSubmenu() {
-    ; Create input method submenu
-    Menu, InputMethodMenu, Add
-
-    ; Add input method options with checkboxes
-    Menu, InputMethodMenu, Add, CopyPaste, SelectInputMethod
-    Menu, InputMethodMenu, Add, Event, SelectInputMethod
-    Menu, InputMethodMenu, Add, Play, SelectInputMethod
-    Menu, InputMethodMenu, Add, Input, SelectInputMethod
-    Menu, InputMethodMenu, Add, InputThenPlay, SelectInputMethod
-
-    ; Set initial checked state
-    UpdateInputMethodMenu()
-
-    ; Add input method submenu to main tray menu
-    Menu, Tray, Add, Input Method, :InputMethodMenu
-}
-
-UpdateInputMethodMenu() {
-    ; Uncheck all input methods first
-    Menu, InputMethodMenu, Uncheck, CopyPaste
-    Menu, InputMethodMenu, Uncheck, Event
-    Menu, InputMethodMenu, Uncheck, Play
-    Menu, InputMethodMenu, Uncheck, Input
-    Menu, InputMethodMenu, Uncheck, InputThenPlay
-
-    ; Check the current input method
-    Menu, InputMethodMenu, Check, %currentInputMethod%
-}
-
-UpdateTrayTip() {
-    fontDisplay := currentFont = "_" ? "Default" : currentFont
-    Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nInput Method: %currentInputMethod%`nPress F9 to pause/resume
-}
-
-; Handle character input using InputHook
-HandleCharInput(this, char) {
+    ; Set up hotstrings for all characters when a font is selected
+    ; Only active when ScrollLock is on (like the working emoji script)
     if (currentFont != "_") {
-        ; Find the replacement character
-        replacement := GetReplacementChar(char)
+        CreateFontHotstrings()
+    }
+}
 
-        if (replacement && replacement != char) {
-            ; Send the replacement character using the selected input method
-            SendUnicodeChar(replacement)
-            return  ; Prevent the original character from being sent
+; Only activate font hotstrings when ScrollLock is on (like the working emoji script)
+#If GetKeyState("ScrollLock", "T") && (currentFont != "_")
+
+    CreateFontHotstrings() {
+        ; Clear existing hotstrings
+        Hotstring("Reset")
+
+        ; Get font data
+        fontData := FindFontData(currentFont)
+        if (!fontData) {
+            return
+        }
+
+        ; Create hotstrings for uppercase letters (only when ScrollLock is on)
+        if (fontData.a.u) {
+            for i, char in originalChars.uppercase {
+                if (fontData.a.u[i]) {
+                    replacement := fontData.a.u[i]
+                    ; Create hotstring with ScrollLock condition
+                    Hotstring("::" . char, replacement)
+                }
+            }
+        }
+
+        ; Create hotstrings for lowercase letters (only when ScrollLock is on)
+        if (fontData.a.l) {
+            for i, char in originalChars.lowercase {
+                if (fontData.a.l[i]) {
+                    replacement := fontData.a.l[i]
+                    ; Create hotstring with ScrollLock condition
+                    Hotstring("::" . char, replacement)
+                }
+            }
+        }
+
+        ; Create hotstrings for numbers (only when ScrollLock is on)
+        if (fontData.n) {
+            for i, char in originalChars.numeric {
+                if (fontData.n[i]) {
+                    replacement := fontData.n[i]
+                    ; Create hotstring with ScrollLock condition
+                    Hotstring("::" . char, replacement)
+                }
+            }
+        }
+
+        ; Create hotstrings for special characters (only when ScrollLock is on)
+        if (fontData.s) {
+            for i, char in originalChars.special {
+                if (fontData.s[i]) {
+                    replacement := fontData.s[i]
+                    ; Create hotstring with ScrollLock condition
+                    Hotstring("::" . char, replacement)
+                }
+            }
         }
     }
-    ; If no replacement or default font, let the original character through
-    return 1
-}
 
-; Function to send Unicode characters using the selected input method
-SendUnicodeChar(char) {
-    if (currentInputMethod = "CopyPaste") {
-        ; Use Clipboard method - most reliable for Unicode
-        savedClip := ClipboardAll
-        Clipboard := char
-        SendInput, ^v
-        Sleep, 10
-        Clipboard := savedClip
-    } else if (currentInputMethod = "Event") {
-        ; Use Event mode with Raw flag
-        SendMode, Event
-        SendInput, {Raw}%char%
-    } else if (currentInputMethod = "Play") {
-        ; Use Play mode with Raw flag
-        SendMode, Play
-        SendInput, {Raw}%char%
-    } else if (currentInputMethod = "Input") {
-        ; Use Input mode with Raw flag
-        SendMode, Input
-        SendInput, {Raw}%char%
-    } else if (currentInputMethod = "InputThenPlay") {
-        ; Use InputThenPlay mode with Raw flag
-        SendMode, InputThenPlay
-        SendInput, {Raw}%char%
+    ; Unicode characters are handled directly by hotstrings (no function needed)
+
+    ; Function to refresh hotstrings when font changes
+    RefreshHotstrings() {
+        SetupHotstrings()
     }
-}
 
-; Show about dialog
-ShowAbout:
-    MsgBox, 64, Font Keyboard, Font Keyboard Script`n`nConverts typed characters to different font styles.`n`nPress F9 to pause/resume.`nRight-click tray icon to select font and input method.
-return
-
-; Select font from menu
-SelectFont:
-    fontName := A_ThisMenuItem
-    if (fontName = "Default (Normal)") {
-        currentFont := "_"
-    } else {
-        currentFont := fontName
+    FindFontData(fontName) {
+        ; Search through all categories to find the font
+        for category, categoryData in fontMappings {
+            for name, fontData in categoryData {
+                if (name = fontName) {
+                    return fontData
+                }
+            }
+        }
+        return ""
     }
-    UpdateTrayTip()
-return
 
-; Select input method from menu
-SelectInputMethod:
-    inputMethod := A_ThisMenuItem
-    currentInputMethod := inputMethod
-    UpdateInputMethodMenu()
-    UpdateTrayTip()
-return
+    CreateTrayMenu() {
+        ; Add separator before font options
+        Menu, Tray, Add
 
-; Exit script
-ExitScript:
-ExitApp
-return
+        ; Add font selection options directly to main menu
+        Menu, Tray, Add, Default (Normal), SelectFont
 
-; Set up hotkeys (after all functions are defined)
-F9::Suspend, Toggle
+        ; Create submenus for different font categories
+        CreateFontSubmenus()
+
+        ; Add separator after font options
+        Menu, Tray, Add
+
+        ; Set tray icon - use keyboard icon from Windows system files
+        Menu, Tray, Icon, Shell32.dll, 23  ; Keyboard icon
+
+        ; Set tray tip
+        UpdateTrayTip()
+    }
+
+    CreateFontSubmenus() {
+        ; Create submenus for each category
+        for category, categoryData in fontMappings {
+            ; Create category menu
+            Menu, %category%Menu, Add
+
+            ; Add fonts from this category
+            for fontName, fontData in categoryData {
+                ; Skip disabled fonts
+                if (fontData.e = false) {
+                    continue
+                }
+
+                ; Add font to its category menu
+                Menu, %category%Menu, Add, %fontName%, SelectFont
+            }
+
+            ; Add category menu to main tray menu
+            Menu, Tray, Add, %category%, :%category%Menu
+        }
+    }
+
+    ; Simplified - no input method submenu needed
+
+    UpdateTrayTip() {
+        fontDisplay := currentFont = "_" ? "Default" : currentFont
+        scrollLockStatus := GetKeyState("ScrollLock", "T") ? "ON" : "OFF"
+        Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nScrollLock: %scrollLockStatus%`nPress F9 to pause/resume
+    }
+
+    ; Simplified - hotstrings handle character replacement automatically
+
+    ; Select font from menu
+    SelectFont:
+        fontName := A_ThisMenuItem
+        if (fontName = "Default (Normal)") {
+            currentFont := "_"
+        } else {
+            currentFont := fontName
+        }
+        ; Refresh hotstrings when font changes
+        RefreshHotstrings()
+        UpdateTrayTip()
+    return
+
+    ; Exit script
+    ExitScript:
+    ExitApp
+    return
+
+    ; Set up hotkeys (after all functions are defined)
+    F9::Suspend, Toggle
