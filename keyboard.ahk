@@ -1,4 +1,4 @@
-#SingleInstance Force
+﻿#SingleInstance Force
 #NoEnv
 #Persistent
 SetWorkingDir %A_ScriptDir%
@@ -18,6 +18,9 @@ Process Priority,, Low
 global currentFont := "_"
 global fontMappings := {}
 global originalChars := {}
+
+; Define favorite fonts (easy to customize)
+global favoriteFonts := ["Typewriter", "Emoji Regional", "Underline", "Fraktur", "Double Struck", "Boxed"]
 
 ; Initialize the script
 InitializeScript()
@@ -75,7 +78,7 @@ SetupHotstrings() {
     }
 }
 
-; Only activate font hotstrings when ScrollLock is on (like the working emoji script)
+; Only activate font hotstrings when ScrollLock is off (hotkeys enabled when ScrollLock is off)
 #If GetKeyState("ScrollLock", "T") && (currentFont != "_")
 
     CreateFontHotstrings() {
@@ -140,13 +143,100 @@ SetupHotstrings() {
         SetupHotstrings()
     }
 
-    FindFontData(fontName) {
-        ; Search through all categories to find the font
-        for category, categoryData in fontMappings {
-            for name, fontData in categoryData {
-                if (name = fontName) {
-                    return fontData
+    ; Function to convert text to a specific font style
+    ConvertToFontStyle(text, fontName) {
+        ; Get font data
+        fontData := FindFontData(fontName)
+        if (!fontData) {
+            return text  ; Return original text if font not found
+        }
+
+        result := ""
+        Loop, Parse, text
+        {
+            char := A_LoopField
+            replacement := char  ; Default to original character
+
+            ; Check uppercase letters
+            if (fontData.a.u) {
+                for i, originalChar in originalChars.uppercase {
+                    if (originalChar = char) {
+                        if (fontData.a.u[i]) {
+                            replacement := fontData.a.u[i]
+                            break
+                        }
+                    }
                 }
+            }
+
+            ; Check lowercase letters
+            if (fontData.a.l && replacement = char) {
+                for i, originalChar in originalChars.lowercase {
+                    if (originalChar = char) {
+                        if (fontData.a.l[i]) {
+                            replacement := fontData.a.l[i]
+                            break
+                        }
+                    }
+                }
+            }
+
+            ; Check numbers
+            if (fontData.n && replacement = char) {
+                for i, originalChar in originalChars.numeric {
+                    if (originalChar = char) {
+                        if (fontData.n[i]) {
+                            replacement := fontData.n[i]
+                            break
+                        }
+                    }
+                }
+            }
+
+            ; Check special characters
+            if (fontData.s && replacement = char) {
+                for i, originalChar in originalChars.special {
+                    if (originalChar = char) {
+                        if (fontData.s[i]) {
+                            replacement := fontData.s[i]
+                            break
+                        }
+                    }
+                }
+            }
+
+            result .= replacement
+        }
+
+        return result
+    }
+
+    ; Function to find original font name from styled font name
+    FindOriginalFontName(styledFontName) {
+        ; Search through all fonts to find which one produces this styled name
+        for fontName, fontData in fontMappings {
+            if (fontData.e = false) {
+                continue
+            }
+
+            ; Convert this font name to its styled version
+            styledName := ConvertToFontStyle(fontName, fontName)
+
+            ; If it matches, return the original font name
+            if (styledName = styledFontName) {
+                return fontName
+            }
+        }
+
+        ; If not found, return the styled name as-is (fallback)
+        return styledFontName
+    }
+
+    FindFontData(fontName) {
+        ; Search through all fonts to find the one with matching name
+        for name, fontData in fontMappings {
+            if (name = fontName) {
+                return fontData
             }
         }
         return ""
@@ -162,6 +252,12 @@ SetupHotstrings() {
         ; Create submenus for different font categories
         CreateFontSubmenus()
 
+        ; Add separator before favorites
+        Menu, Tray, Add
+
+        ; Create Favorites submenu
+        CreateFavoritesMenu()
+
         ; Add separator after font options
         Menu, Tray, Add
 
@@ -173,20 +269,43 @@ SetupHotstrings() {
     }
 
     CreateFontSubmenus() {
+        ; First, collect all fonts by category
+        categories := {}
+
+        ; Group fonts by their category
+        for fontName, fontData in fontMappings {
+            ; Skip disabled fonts
+            if (fontData.e = false) {
+                continue
+            }
+
+            ; Get category from the "c" key
+            category := fontData.c
+            if (!category) {
+                category := "Other"  ; Default category if none specified
+            }
+
+            ; Initialize category array if it doesn't exist
+            if (!categories[category]) {
+                categories[category] := []
+            }
+
+            ; Add font to category
+            categories[category].Push(fontName)
+        }
+
         ; Create submenus for each category
-        for category, categoryData in fontMappings {
+        for category, fontList in categories {
             ; Create category menu
             Menu, %category%Menu, Add
 
             ; Add fonts from this category
-            for fontName, fontData in categoryData {
-                ; Skip disabled fonts
-                if (fontData.e = false) {
-                    continue
-                }
+            for i, fontName in fontList {
+                ; Convert font name to its styled version
+                styledFontName := ConvertToFontStyle(fontName, fontName)
 
-                ; Add font to its category menu
-                Menu, %category%Menu, Add, %fontName%, SelectFont
+                ; Add font to its category menu with styled name
+                Menu, %category%Menu, Add, %styledFontName%, SelectFont
             }
 
             ; Add category menu to main tray menu
@@ -194,12 +313,39 @@ SetupHotstrings() {
         }
     }
 
+    CreateFavoritesMenu() {
+        ; Create Favorites submenu
+        Menu, FavoritesMenu, Add
+
+        ; Add each favorite font to the menu
+        for i, fontName in favoriteFonts {
+            ; Check if this font exists in the mappings
+            fontData := FindFontData(fontName)
+            if (fontData) {
+                ; Convert font name to its styled version
+                styledFontName := ConvertToFontStyle(fontName, fontName)
+
+                ; Add font to favorites menu with styled name
+                Menu, FavoritesMenu, Add, %styledFontName%, SelectFont
+            }
+        }
+
+        ; Add Favorites submenu to main tray menu
+        Menu, Tray, Add, Favorites, :FavoritesMenu
+    }
+
     ; Simplified - no input method submenu needed
 
     UpdateTrayTip() {
-        fontDisplay := currentFont = "_" ? "Default" : currentFont
+        if (currentFont = "_") {
+            fontDisplay := "Default"
+        } else {
+            ; Show the styled font name in the tray tip
+            fontDisplay := ConvertToFontStyle(currentFont, currentFont)
+        }
         scrollLockStatus := GetKeyState("ScrollLock", "T") ? "ON" : "OFF"
-        Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nScrollLock: %scrollLockStatus%`nPress F9 to pause/resume
+        hotkeyStatus := GetKeyState("ScrollLock", "T") ? "DISABLED" : "ENABLED"
+        Menu, Tray, Tip, Font Keyboard - ACTIVE`nCurrent Font: %fontDisplay%`nScrollLock: %scrollLockStatus%`nHotkeys: %hotkeyStatus%`nPress ScrollLock to toggle
     }
 
     ; Simplified - hotstrings handle character replacement automatically
@@ -210,7 +356,8 @@ SetupHotstrings() {
         if (fontName = "Default (Normal)") {
             currentFont := "_"
         } else {
-            currentFont := fontName
+            ; Convert styled font name back to original font name
+            currentFont := FindOriginalFontName(fontName)
         }
         ; Refresh hotstrings when font changes
         RefreshHotstrings()
@@ -222,5 +369,8 @@ SetupHotstrings() {
     ExitApp
     return
 
-    ; Set up hotkeys (after all functions are defined)
-    F9::Suspend, Toggle
+    ; Set up Scroll Lock hotkey to control suspend state
+    ScrollLock::
+        Suspend, Toggle
+        UpdateTrayTip()
+    return
